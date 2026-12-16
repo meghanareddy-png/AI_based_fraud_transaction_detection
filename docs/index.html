@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="FraudLens project overview: a local-first credit card fraud transaction assessment system.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>FraudLens | Project overview</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="FraudLens project overview">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect width="48" height="48" rx="15" fill="currentColor"/>
+        <path d="M9 25h7l4-9 7 17 4-9h8" fill="none" stroke="var(--page)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+      </svg>
+      <span><strong>FraudLens</strong><small>Transaction intelligence</small></span>
+    </a>
+    <a class="button button-outline" href="https://github.com/meghanareddy-png/AI_based_fraud_transaction_detection">View source on GitHub</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">AI-BASED FRAUD TRANSACTION DETECTION</p>
+      <h1>Review transaction risk.<br><span>Make informed decisions.</span></h1>
+      <p class="hero-copy">FraudLens is a local-first demonstration that connects a saved Random Forest model to a Flask API and a private transaction-review dashboard.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="https://github.com/meghanareddy-png/AI_based_fraud_transaction_detection">Explore the project</a>
+        <a class="text-link" href="https://github.com/meghanareddy-png/AI_based_fraud_transaction_detection#start-fraudlens-locally">Run it locally <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="disclaimer"><strong>Important:</strong> A model prediction is an assessment, not proof that a transaction is genuine or fraudulent.</p>
+    </section>
+
+    <section class="section" aria-labelledby="features-heading">
+      <div class="section-heading">
+        <p class="eyebrow">PROJECT CAPABILITIES</p>
+        <h2 id="features-heading">A complete local review workflow</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="card feature-card">
+          <span class="feature-icon" aria-hidden="true">01</span>
+          <h3>Model-based assessment</h3>
+          <p>Validates the expected transaction features, applies the saved scaler, and uses the existing Random Forest without retraining.</p>
+        </article>
+        <article class="card feature-card">
+          <span class="feature-icon" aria-hidden="true">02</span>
+          <h3>Private local history</h3>
+          <p>Flask and SQLite provide account-scoped prediction history, filters, monitoring, and dashboard summaries.</p>
+        </article>
+        <article class="card feature-card">
+          <span class="feature-icon" aria-hidden="true">03</span>
+          <h3>Evaluation and explanations</h3>
+          <p>Shows saved held-out test results and optional SHAP contributions. Explanations describe model output, not causation.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="metrics-heading">
+      <div class="section-heading">
+        <p class="eyebrow">SAVED PHASE 4 TEST RESULTS</p>
+        <h2 id="metrics-heading">Performance snapshot</h2>
+        <p>These are the existing saved held-out test metrics, not live website activity.</p>
+      </div>
+      <div class="metrics-grid">
+        <article class="card metric-card"><span>Accuracy</span><strong>99.95%</strong></article>
+        <article class="card metric-card"><span>Fraud precision</span><strong>94.52%</strong></article>
+        <article class="card metric-card"><span>Fraud recall</span><strong>72.63%</strong></article>
+        <article class="card metric-card"><span>Average Precision</span><strong>0.8012</strong></article>
+      </div>
+      <p class="metric-note">At the saved decision threshold of 0.50. Accuracy can be misleading on highly imbalanced data; precision and recall reflect different costs of false alerts and missed fraud.</p>
+    </section>
+
+    <section class="section local-note" aria-labelledby="local-heading">
+      <div>
+        <p class="eyebrow">HOW TO TRY THE APPLICATION</p>
+        <h2 id="local-heading">Run FraudLens on your computer</h2>
+        <p>This GitHub Pages site is a static project overview. GitHub Pages cannot run the Flask server, SQLite database, or model inference, so interactive predictions are available in the local application only.</p>
+      </div>
+      <ol class="steps">
+        <li>Clone or download the repository and install <code>requirements.txt</code>.</li>
+        <li>Start the Flask backend with the instructions in the project README.</li>
+        <li>Start the frontend on port 5173 and open it in your browser.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>FraudLens · Local-first machine-learning project</span>
+    <a href="https://github.com/meghanareddy-png/AI_based_fraud_transaction_detection">Source repository</a>
+  </footer>
+</body>
+</html>

@@ -93,6 +93,13 @@ can be overridden using the environment variables in
 [backend/README.md](backend/README.md). Local HTTP uses a non-Secure session
 cookie; enable `SESSION_COOKIE_SECURE=true` only when serving over HTTPS.
 
+## GitHub Pages overview
+
+The static project overview is published from `docs/` by the GitHub Actions
+workflow in `.github/workflows/pages.yml`. GitHub Pages only hosts that
+overview; it does not run Flask, SQLite, or the model API. Interactive
+predictions remain available in the local setup described above.
+
 ## Tests
 
 Run the API/auth/database test suite from the project directory:
