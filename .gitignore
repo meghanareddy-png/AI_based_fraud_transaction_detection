@@ -1,0 +1,33 @@
+# Python bytecode and tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local Python environments
+venv/
+.venv/
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local application state
+/backend/instance/
+/flask_session/
+/sessions/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local dataset and exported user history
+/dataset/creditcard.csv
+/fraudlens-history.csv
+
+# Editor and operating-system files
+.vscode/
+.DS_Store
+Thumbs.db

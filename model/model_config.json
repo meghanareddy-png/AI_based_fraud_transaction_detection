@@ -1,0 +1,174 @@
+{
+  "model_name": "RandomForestClassifier",
+  "prediction_threshold": 0.5,
+  "feature_names": [
+    "Time",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "scaled_columns": [
+    "Time",
+    "Amount"
+  ],
+  "training_configuration": {
+    "random_forest": {
+      "n_estimators": 100,
+      "random_state": 42,
+      "class_weight": "balanced",
+      "n_jobs": -1
+    },
+    "outer_split": {
+      "test_size": 0.2,
+      "random_state": 42,
+      "stratified": true
+    },
+    "validation_split": {
+      "validation_size": 0.2,
+      "random_state": 42,
+      "stratified": true
+    },
+    "threshold_candidates": [
+      0.5,
+      0.4,
+      0.3,
+      0.2,
+      0.1
+    ],
+    "threshold_selection_metric": "F1-score",
+    "threshold_tie_breakers": [
+      "higher precision",
+      "higher threshold"
+    ],
+    "threshold_selection_data": "validation subset of training data",
+    "final_training_rows": 226980,
+    "validation_model_training_rows": 181584,
+    "validation_rows": 45396,
+    "test_rows": 56746
+  },
+  "validation_threshold_results": [
+    {
+      "threshold": 0.5,
+      "precision": 0.9558823529411765,
+      "recall": 0.8552631578947368,
+      "f1_score": 0.9027777777777778,
+      "confusion_matrix": [
+        [
+          45317,
+          3
+        ],
+        [
+          11,
+          65
+        ]
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.9558823529411765,
+      "recall": 0.8552631578947368,
+      "f1_score": 0.9027777777777778,
+      "confusion_matrix": [
+        [
+          45317,
+          3
+        ],
+        [
+          11,
+          65
+        ]
+      ]
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.9027777777777778,
+      "recall": 0.8552631578947368,
+      "f1_score": 0.8783783783783784,
+      "confusion_matrix": [
+        [
+          45313,
+          7
+        ],
+        [
+          11,
+          65
+        ]
+      ]
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.8461538461538461,
+      "recall": 0.868421052631579,
+      "f1_score": 0.8571428571428571,
+      "confusion_matrix": [
+        [
+          45308,
+          12
+        ],
+        [
+          10,
+          66
+        ]
+      ]
+    },
+    {
+      "threshold": 0.1,
+      "precision": 0.6767676767676768,
+      "recall": 0.881578947368421,
+      "f1_score": 0.7657142857142857,
+      "confusion_matrix": [
+        [
+          45288,
+          32
+        ],
+        [
+          9,
+          67
+        ]
+      ]
+    }
+  ],
+  "final_test_metrics": {
+    "accuracy": 0.9994713283755683,
+    "precision": 0.9452054794520548,
+    "recall": 0.7263157894736842,
+    "f1_score": 0.8214285714285714,
+    "pr_auc": 0.8011957643870846,
+    "confusion_matrix": [
+      [
+        56647,
+        4
+      ],
+      [
+        26,
+        69
+      ]
+    ]
+  }
+}
