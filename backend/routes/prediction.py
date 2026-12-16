@@ -69,7 +69,7 @@ def _with_risk_category(transaction):
     }
 
 
-@api.get("/")
+@api.get("/api/status")
 def status():
     """Return a simple API status response."""
     return jsonify(

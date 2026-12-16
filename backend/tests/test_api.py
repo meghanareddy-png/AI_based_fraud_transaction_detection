@@ -10,7 +10,6 @@ from backend import database
 from backend.app import create_app
 from backend.config import Config
 from backend.services.model_service import ModelService
-from cachelib import FileSystemCache
 from werkzeug.security import generate_password_hash
 
 
@@ -26,10 +25,7 @@ class FraudApiTests(unittest.TestCase):
                 "CORS_ALLOWED_ORIGINS": ["http://127.0.0.1:5173"],
                 "SECRET_KEY": "test-key-not-for-production",
                 "RATELIMIT_ENABLED": True,
-                "SESSION_CACHELIB": FileSystemCache(
-                    cache_dir=str(Path(cls.temporary_directory.name) / "sessions"),
-                    threshold=500,
-                ),
+                "SESSION_CACHE_DIR": Path(cls.temporary_directory.name) / "sessions",
             }
         )
         cls.client = cls.app.test_client()
@@ -212,7 +208,27 @@ class FraudApiTests(unittest.TestCase):
         self.assertEqual(responses[5].status_code, 429)
 
     def test_status_health_and_model_schema(self):
-        self.assertEqual(self.client.get("/").status_code, 200)
+        homepage = self.client.get("/")
+        self.assertEqual(homepage.status_code, 200)
+        self.assertIn(b"FraudLens", homepage.data)
+        self.assertIn(
+            "script-src 'self'",
+            homepage.headers["Content-Security-Policy"],
+        )
+        self.assertTrue(
+            (Path(self.temporary_directory.name) / "sessions").is_dir()
+        )
+        homepage.close()
+
+        status = self.client.get("/api/status")
+        self.assertEqual(status.status_code, 200)
+        self.assertEqual(status.get_json()["status"], "running")
+
+        for page in ("/login.html", "/register.html", "/js/auth.js"):
+            response = self.client.get(page)
+            self.assertEqual(response.status_code, 200)
+            response.close()
+
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["database"], "available")

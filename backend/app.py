@@ -1,7 +1,9 @@
 """Flask application factory and local development server."""
 
 from datetime import timedelta
+from pathlib import Path
 
+from cachelib import FileSystemCache
 from flask import Flask, jsonify, request
 from flask_session import Session
 from flask_wtf.csrf import CSRFError
@@ -15,6 +17,9 @@ from backend.routes.prediction import api
 from backend.services.model_service import ModelService
 
 
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+
 def _normalize_origins(origins):
     if isinstance(origins, str):
         origins = origins.split(",")
@@ -23,7 +28,11 @@ def _normalize_origins(origins):
 
 def create_app(config_overrides=None):
     """Create the API, load model artifacts, and prepare its database."""
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        static_folder=str(FRONTEND_DIR),
+        static_url_path="",
+    )
     app.config.from_object(Config)
     if config_overrides:
         app.config.update(config_overrides)
@@ -42,6 +51,13 @@ def create_app(config_overrides=None):
     app.config["CORS_ALLOWED_ORIGINS"] = _normalize_origins(
         app.config["CORS_ALLOWED_ORIGINS"]
     )
+    if not config_overrides or "SESSION_CACHELIB" not in config_overrides:
+        session_cache_dir = Path(app.config["SESSION_CACHE_DIR"])
+        session_cache_dir.mkdir(parents=True, exist_ok=True)
+        app.config["SESSION_CACHELIB"] = FileSystemCache(
+            cache_dir=str(session_cache_dir),
+            threshold=500,
+        )
 
     csrf.init_app(app)
     limiter.init_app(app)
@@ -55,6 +71,10 @@ def create_app(config_overrides=None):
     initialize_database(app.config["DATABASE_PATH"])
     app.register_blueprint(api)
     app.register_blueprint(auth)
+
+    @app.get("/")
+    def serve_dashboard():
+        return app.send_static_file("index.html")
 
     @app.after_request
     def add_restricted_cors_headers(response):
@@ -75,10 +95,22 @@ def create_app(config_overrides=None):
             "Referrer-Policy",
             "strict-origin-when-cross-origin",
         )
-        response.headers.setdefault(
-            "Content-Security-Policy",
-            "default-src 'none'; frame-ancestors 'none'",
-        )
+        if response.mimetype == "text/html":
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; "
+                "script-src 'self' https://cdn.jsdelivr.net; "
+                "style-src 'self'; "
+                "img-src 'self' data: blob:; "
+                "connect-src 'self' http://127.0.0.1:5000 "
+                "http://localhost:5000; "
+                "object-src 'none'; base-uri 'self'; "
+                "form-action 'self'; frame-ancestors 'none'"
+            )
+        else:
+            response.headers.setdefault(
+                "Content-Security-Policy",
+                "default-src 'none'; frame-ancestors 'none'",
+            )
         response.headers.setdefault("Cache-Control", "no-store")
         return response
 
@@ -115,6 +147,8 @@ def create_app(config_overrides=None):
         ), 500
 
     return app
+
+
 if __name__ == "__main__":
     application = create_app()
     application.run(

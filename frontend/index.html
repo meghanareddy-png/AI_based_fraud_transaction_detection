@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:5000 http://localhost:5000; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <meta name="fraud-api-base-url" content="http://127.0.0.1:5000">
-  <meta name="description" content="Local dashboard for AI-based fraud transaction predictions.">
+  <meta name="fraud-api-base-url" content="">
+  <meta name="description" content="FraudLens dashboard for AI-based fraud transaction assessments.">
   <title>FraudLens | Transaction Risk Dashboard</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <script src="js/theme.js"></script>
@@ -58,7 +58,7 @@
       <div class="sidebar-note">
         <span class="note-indicator"></span>
         <div>
-          <strong>Local model service</strong>
+          <strong>FraudLens model service</strong>
           <small>Predictions are assessments, not proof.</small>
         </div>
       </div>
@@ -73,7 +73,7 @@
           <span class="theme-icon" aria-hidden="true">◐</span>
           <span>Switch theme</span>
         </button>
-        <span class="sidebar-version">FraudLens · Local workspace</span>
+        <span class="sidebar-version">FraudLens · Demo workspace</span>
       </div>
     </aside>
 
@@ -213,7 +213,7 @@
         <div class="prediction-layout">
           <article class="panel form-panel">
             <div class="panel-heading">
-              <div><h3>Transaction details</h3><p>All values are sent to the local Flask API for assessment.</p></div>
+              <div><h3>Transaction details</h3><p>Values are sent to the FraudLens server for assessment. Use synthetic data only; do not submit real customer or payment information.</p></div>
               <span class="required-note">30 required features</span>
             </div>
             <form id="prediction-form" novalidate>

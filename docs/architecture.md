@@ -5,10 +5,11 @@
 ```text
 Browser (frontend/)
   ├─ Static HTML, CSS, modular JavaScript, Chart.js
-  └─ Credentialed fetch + CSRF header
-       │ restricted CORS: http://127.0.0.1:5173
+  └─ Credentialed same-origin fetch + CSRF header (hosted)
+       │
        ▼
 Flask application (backend/)
+  ├─ Serves frontend pages and assets at /
   ├─ /auth/*          account and session operations
   ├─ /predict         authenticated model prediction
   ├─ /api/*           account-owned analytics, history, evaluation
@@ -19,36 +20,39 @@ Flask application (backend/)
        └─ Existing model/scaler/config and PR curve files
 ```
 
-`backend/app.py` is the Flask application factory and local entry point.
+`backend/app.py` is the Flask application factory and local entry point. It
+serves the frontend from the same origin as the API; local development can
+also run the frontend static server separately.
 `backend/config.py` holds environment-based settings. `backend/routes/auth.py`
 implements registration, login, logout, CSRF-token retrieval, and session
 status. `backend/routes/prediction.py` owns health, prediction, dashboard,
 history, export, details, monitoring data, saved evaluation, and SHAP routes.
-The frontend is a static application served separately; it never receives
-model binaries, the SQLite file, or the Flask secret.
+The frontend never receives model binaries, the SQLite file, or the Flask
+secret.
 
 ## Authentication and request security
 
 - Registration hashes passwords using Werkzeug's password-hashing API and
   rejects duplicate normalized email addresses.
-- Flask-Session stores session contents server-side in the local
-  `backend/instance/sessions` cache. The browser only receives an opaque
-  session identifier marked HttpOnly and SameSite=Lax.
+- Flask-Session stores session contents server-side in the configured
+  `FRAUD_SESSION_DIR` cache. The browser only receives an opaque session
+  identifier marked HttpOnly and SameSite=Lax.
 - Successful login clears and regenerates the session identifier.
 - `Flask-WTF` protects unsafe requests with a CSRF token. Browser requests send
   it as `X-CSRFToken` and include credentials.
-- Login, registration, prediction, and explanation have request limits.
-  The local in-memory limiter is for a single development process.
+- Login, registration, prediction, and explanation have request limits. The
+  in-memory limiter is for a single process and is not shared across instances.
 - CORS allows an explicit local-origin allowlist and credentials; it is not an
   authentication mechanism.
 - API errors avoid returning stack traces. Security headers are applied to API
   responses.
 - SQL values are parameterized. Sort columns use a fixed server-side allowlist.
 
-The SQLite database remains local and is not encrypted at rest. Existing
-transactions are migrated with a nullable `user_id`; old rows remain intact
-and are excluded from account queries rather than being assigned to a new
-user.
+SQLite uses the configured database path and is not encrypted by the
+application. The Render demo stores it on a persistent disk; local databases
+are not uploaded. Existing transactions are migrated with a nullable
+`user_id`; old rows remain intact and are excluded from account queries rather
+than being assigned to a new user.
 
 ## Prediction flow
 
@@ -103,10 +107,12 @@ explanation is not stored.
 
 | Route | Access | Purpose |
 |---|---|---|
+| `GET /` | Public | FraudLens dashboard entry page |
+| `GET /api/status` | Public | API process status |
 | `GET /health` | Public | Model/database status |
 | `GET /auth/csrf` | Public | Start a CSRF-protected session |
 | `GET /auth/session` | Public | Check session and return safe user identity |
-| `POST /auth/register` | CSRF + rate limited | Create a local account |
+| `POST /auth/register` | CSRF + rate limited | Create an account |
 | `POST /auth/login` | CSRF + rate limited | Authenticate and rotate session |
 | `POST /auth/logout` | CSRF + authenticated | Clear the session |
 | `POST /predict` | CSRF + authenticated + rate limited | Predict and persist one row |
@@ -118,15 +124,17 @@ explanation is not stored.
 | `GET /api/model-evaluation/precision-recall-curve` | Authenticated | Existing PR curve image |
 | `POST /api/model-explain` | CSRF + authenticated + rate limited | Verified SHAP contributions |
 
-`GET /` is a basic API process status endpoint.
-
-## Local-demo limitations
+## Public-demo limitations
 
 - No email verification or password reset provider is configured.
-- The filesystem session cache and in-memory rate limiter are for one local
-  development process. A production deployment should use HTTPS, a shared
-  server-side session store, shared rate-limit storage, a production WSGI
-  server, backups, monitoring, and operational access controls.
-- SQLite is suitable for local coursework, not concurrent production traffic.
+- The public demo permits open registration and is not a production
+  fraud-prevention service. Use synthetic data only; never submit real
+  customer, cardholder, or payment information.
+- The filesystem session cache and in-memory rate limiter are for a
+  single-instance demo. A production deployment should use a managed database,
+  shared session and rate-limit stores, backups, monitoring, and operational
+  access controls.
+- SQLite is suitable for coursework and the small demo, not concurrent
+  production traffic.
 - The static frontend references Chart.js from jsDelivr; charts need access to
   that CDN. Prediction and persistence calls stay on the local backend.

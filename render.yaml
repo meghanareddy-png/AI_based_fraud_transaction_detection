@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: fraudlens-demo
+    runtime: python
+    plan: 1c-2g
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 'backend.app:create_app()'
+    healthCheckPath: /health
+    disk:
+      name: fraudlens-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.6
+      - key: FRAUDLENS_SECRET_KEY
+        generateValue: true
+      - key: FRAUD_DATABASE_PATH
+        value: /var/data/fraudlens.db
+      - key: FRAUD_SESSION_DIR
+        value: /var/data/sessions
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: FLASK_DEBUG
+        value: "false"

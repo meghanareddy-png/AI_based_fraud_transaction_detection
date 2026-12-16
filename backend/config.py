@@ -4,9 +4,6 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
-from cachelib import FileSystemCache
-
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -55,10 +52,6 @@ class Config:
             "FRAUD_SESSION_DIR",
             Path(__file__).resolve().parent / "instance" / "sessions",
         )
-    )
-    SESSION_CACHELIB = FileSystemCache(
-        cache_dir=str(SESSION_CACHE_DIR),
-        threshold=500,
     )
     CORS_ALLOWED_ORIGINS = tuple(
         origin.strip()

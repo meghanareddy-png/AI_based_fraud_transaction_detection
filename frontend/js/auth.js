@@ -1,7 +1,14 @@
 (() => {
-  const apiBase = document
-    .querySelector('meta[name="fraud-api-base-url"]')
-    .content.replace(/\/$/, "");
+  const apiBaseMeta = document.querySelector('meta[name="fraud-api-base-url"]');
+  const localFrontendPorts = new Set(["3000", "5173", "5500"]);
+  const isLocalFrontend = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    && localFrontendPorts.has(window.location.port);
+  const apiBase = (
+    apiBaseMeta.content.trim()
+    || (isLocalFrontend
+      ? `${window.location.protocol}//${window.location.hostname}:5000`
+      : "")
+  ).replace(/\/$/, "");
   let csrfToken = "";
   let lastPrediction = null;
 
@@ -38,7 +45,7 @@
         credentials: "include"
       });
     } catch {
-      throw new Error("Cannot reach the local API. Start the Flask server and try again.");
+      throw new Error("Cannot reach the FraudLens server. Check your connection and try again.");
     }
 
     let body;
@@ -64,7 +71,7 @@
         cache: "no-store"
       });
     } catch {
-      throw new Error("Cannot reach the local API. Start the Flask server and try again.");
+      throw new Error("Cannot reach the FraudLens server. Check your connection and try again.");
     }
     if (!response.ok) {
       let error = `The API request failed (HTTP ${response.status}).`;
@@ -95,7 +102,7 @@
         cache: "no-store"
       });
     } catch {
-      throw new Error("Cannot reach the local API. Start the Flask server and try again.");
+      throw new Error("Cannot reach the FraudLens server. Check your connection and try again.");
     }
     if (!response.ok) {
       let error = `The API request failed (HTTP ${response.status}).`;

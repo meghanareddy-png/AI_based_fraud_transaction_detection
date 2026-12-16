@@ -93,12 +93,36 @@ can be overridden using the environment variables in
 [backend/README.md](backend/README.md). Local HTTP uses a non-Secure session
 cookie; enable `SESSION_COOKIE_SECURE=true` only when serving over HTTPS.
 
+## Deploy a public demo on Render
+
+The repository includes a Render Blueprint in `render.yaml`. It runs the
+frontend and Flask API together on a 1 CPU / 2 GB RAM web-service plan, uses
+Gunicorn, and places SQLite plus server-side sessions on a 1 GB persistent
+disk. The plan and disk require payment. Review the current charges in Render
+before creating the service.
+
+1. Sign in to Render and choose **New → Blueprint**.
+2. Connect `meghanareddy-png/AI_based_fraud_transaction_detection` and select
+   the `main` branch.
+3. Review the resources and costs defined in `render.yaml`, then create the
+   Blueprint. Render generates the session secret; do not replace it with a
+   secret committed to Git.
+4. Wait for the deployment to become live, then open the `onrender.com` URL
+   shown on the Render service page and create an account.
+
+This deployment is a public demo with open registration, not a production
+fraud-prevention service. Email verification and password recovery are not
+configured. Use synthetic transaction data only; do not submit real customer,
+cardholder, or payment information. The hosted database is newly created and
+does not upload or copy your local SQLite history.
+
 ## GitHub Pages overview
 
 The static project overview is published from `docs/` by the GitHub Actions
 workflow in `.github/workflows/pages.yml`. GitHub Pages only hosts that
-overview; it does not run Flask, SQLite, or the model API. Interactive
-predictions remain available in the local setup described above.
+overview; it does not run Flask, SQLite, or the model API. The interactive
+application runs locally as described above or can be deployed separately
+using the Render instructions.
 
 ## Tests
 

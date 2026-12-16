@@ -18,7 +18,9 @@ should remain valid. Do not commit the generated secret.
 
 The Flask development server listens on `http://127.0.0.1:5000`. It is only
 for local development. Start the frontend separately at
-`http://127.0.0.1:5173`.
+`http://127.0.0.1:5173`. For deployment, Flask also serves the frontend on the
+same origin as the API so secure session cookies work without cross-site
+browser restrictions.
 
 The backend will refuse to start outside tests when `FRAUDLENS_SECRET_KEY` is
 missing. This avoids silently using a predictable session secret.
@@ -27,9 +29,10 @@ missing. This avoids silently using a predictable session secret.
 
 Accounts are stored in the `users` table. Passwords use Werkzeug's salted
 password hashing; plaintext passwords are never saved. Session contents are
-server-side in `backend/instance/sessions`; the browser receives an HttpOnly,
-SameSite=Lax session cookie. The session identifier is rotated at successful
-login. Set `SESSION_COOKIE_SECURE=true` when using HTTPS.
+server-side in the directory configured by `FRAUD_SESSION_DIR` (by default
+`backend/instance/sessions`); the browser receives an HttpOnly, SameSite=Lax
+session cookie. The session identifier is rotated at successful login. Set
+`SESSION_COOKIE_SECURE=true` when using HTTPS.
 
 Unsafe requests require a CSRF token. Browser clients first request
 `GET /auth/csrf`, then pass the returned token as `X-CSRFToken` on `POST`
@@ -38,9 +41,9 @@ restricted to explicitly configured local frontend origins.
 
 Registration is limited to 3 attempts/hour, login to 5 attempts/minute,
 predictions to 60/minute, and SHAP explanations to 10/minute per client IP.
-The development limiter uses in-memory storage and does not coordinate across
-multiple processes. Configure shared storage before any multi-process
-deployment.
+The limiter uses in-memory storage and does not coordinate across multiple
+processes. The Render demo is configured as a single instance; configure shared
+storage before scaling it.
 
 Password reset and email verification are not configured. The UI does not
 pretend to send recovery messages.
@@ -67,11 +70,12 @@ NULL owner and are not exposed to newly created accounts.
 
 | Method and path | Access | Description |
 |---|---|---|
-| `GET /` | Public | API process status |
+| `GET /` | Public | FraudLens dashboard entry page |
+| `GET /api/status` | Public | API process status |
 | `GET /health` | Public | Model and database availability |
 | `GET /auth/csrf` | Public | Issue a session CSRF token |
 | `GET /auth/session` | Public | Return authentication status and safe user fields |
-| `POST /auth/register` | CSRF, rate limited | Create a local account |
+| `POST /auth/register` | CSRF, rate limited | Create an account |
 | `POST /auth/login` | CSRF, rate limited | Verify credentials and start session |
 | `POST /auth/logout` | CSRF, authenticated | End current session |
 | `POST /predict` | CSRF, authenticated, rate limited | Predict and persist transaction |
@@ -162,11 +166,13 @@ wrong passwords, session/logout, CSRF, rate limiting, protected routes,
 validation, prediction persistence, account isolation, old-row migration,
 date filters, CSV, evaluation values, and SHAP reconstruction.
 
-## Local-demo security limitations
+## Public-demo security limitations
 
-SQLite is unencrypted, file sessions and memory rate limits are single-process
-development choices, and there is no email verification or password reset.
-Before real deployment use HTTPS, a production WSGI server, shared session and
-rate-limit stores, secret management, backups, audit/monitoring controls, and
-an operational account recovery process. Do not expose Flask's development
-server publicly.
+The Render setup is a public demonstration, not a production payment or fraud
+prevention service. Registration is open, email verification and password
+reset are not configured, rate limits use in-memory storage, and SQLite stores
+account emails and prediction history on the attached disk. Use synthetic
+transaction data only; do not enter real customer, cardholder, or payment
+information. For a real production system, add verified account recovery,
+shared rate-limit storage, a managed database, backups, monitoring, and an
+appropriate privacy/security review. Never expose Flask's development server.
